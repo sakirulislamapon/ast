@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ঘনিষ্ঠতার অভিজ্ঞতা — একটি আত্ম-অনুসন্ধান</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla:ital@0;1&family=Hind+Siliguri:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#100E09;
+    --bg-raised:#17140F;
+    --text:#F5F4EB;
+    --text-dim:#A9A493;
+    --gold:#C9A15D;
+    --gold-dim:#8A7147;
+    --rose:#B07A6E;
+    --teal:#5B8A88;
+    --line:#2B271E;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Hind Siliguri', sans-serif;
+    min-height:100vh;
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  .serif{ font-family:'Tiro Bangla', serif; }
+
+  /* subtle grain / vignette */
+  html{ scroll-behavior:smooth; }
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:0;
+    background: radial-gradient(ellipse at 50% -10%, rgba(201,161,93,0.06), transparent 55%);
+  }
+
+  .app{
+    position:relative; z-index:1;
+    min-height:100vh;
+    display:flex; flex-direction:column;
+    align-items:center;
+    padding:28px 20px 60px;
+  }
+
+  /* progress */
+  .progress-wrap{
+    width:100%; max-width:640px;
+    height:2px; background:var(--line);
+    border-radius:2px; overflow:hidden;
+    margin-bottom:8px;
+  }
+  .progress-bar{
+    height:100%; width:0%;
+    background:linear-gradient(90deg, var(--gold-dim), var(--gold));
+    transition:width .5s cubic-bezier(.65,0,.35,1);
+  }
+  .progress-label{
+    width:100%; max-width:640px;
+    display:flex; justify-content:space-between;
+    font-size:12px; color:var(--text-dim);
+    letter-spacing:.04em;
+    margin-bottom:34px;
+  }
+
+  .card{
+    width:100%; max-width:640px;
+    background:var(--bg-raised);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:44px 34px;
+    display:flex; flex-direction:column;
+    align-items:center;
+    text-align:center;
+    min-height:360px;
+    justify-content:center;
+    animation:rise .7s cubic-bezier(.16,.8,.24,1);
+  }
+  @keyframes rise{
+    from{ opacity:0; transform:translateY(10px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+
+  .qnum{
+    font-size:12px; letter-spacing:.14em; color:var(--gold);
+    margin-bottom:18px; text-transform:uppercase;
+  }
+  .qtext{
+    font-family:'Tiro Bangla', serif;
+    font-size:clamp(20px, 3.4vw, 27px);
+    line-height:1.7;
+    color:var(--text);
+    max-width:480px;
+    margin-bottom:38px;
+  }
+
+  .scale{
+    display:flex; gap:8px; width:100%;
+    justify-content:center; flex-wrap:wrap;
+  }
+  .opt{
+    flex:1 1 60px; max-width:78px;
+    display:flex; flex-direction:column; align-items:center; gap:8px;
+    cursor:pointer; background:none; border:none; color:var(--text);
+    padding:2px; font-family:'Hind Siliguri';
+  }
+  .opt .dot{
+    width:44px; height:44px; border-radius:50%;
+    border:1.5px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Tiro Bangla'; font-size:17px;
+    color:var(--text-dim);
+    transition:border-color .35s ease, background-color .35s ease, color .35s ease, transform .35s cubic-bezier(.2,.9,.25,1);
+  }
+  .opt:hover .dot{ border-color:var(--gold-dim); color:var(--text); }
+  .opt.selected .dot{
+    background:var(--gold); border-color:var(--gold);
+    color:#100E09; transform:scale(1.1);
+  }
+  .opt .tag{
+    font-size:10.5px; color:var(--text-dim); line-height:1.3;
+    max-width:78px; min-height:26px;
+  }
+  .opt.selected .tag{ color:var(--gold); }
+
+  .nav{
+    width:100%; max-width:640px;
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:26px;
+  }
+  .btn{
+    font-family:'Hind Siliguri'; font-weight:500; font-size:14.5px;
+    padding:12px 22px; border-radius:999px; cursor:pointer;
+    border:1px solid var(--line); background:transparent; color:var(--text);
+    transition:border-color .2s, background-color .2s, opacity .2s;
+  }
+  .btn:hover{ border-color:var(--gold-dim); }
+  .btn.primary{ background:var(--gold); color:#100E09; border-color:var(--gold); font-weight:600; }
+  .btn.primary:hover{ background:#D8B36E; }
+  .btn:disabled{ opacity:.3; cursor:not-allowed; }
+  .btn.ghost{ border-color:transparent; color:var(--text-dim); }
+
+  /* intro / outro */
+  .intro, .outro{
+    width:100%; max-width:600px; text-align:center;
+    display:flex; flex-direction:column; align-items:center;
+    padding-top:6vh;
+  }
+  .eyebrow{
+    font-size:12px; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--gold); margin-bottom:22px;
+  }
+  .title{
+    font-family:'Tiro Bangla', serif; font-size:clamp(30px,5vw,44px);
+    line-height:1.35; margin:0 0 22px;
+  }
+  .desc{
+    color:var(--text-dim); font-size:15.5px; line-height:1.9;
+    max-width:480px; margin-bottom:38px;
+  }
+  .desc b{ color:var(--text); font-weight:600; }
+
+  .scale-key{
+    width:100%; max-width:460px; text-align:left;
+    border-top:1px solid var(--line); padding-top:22px; margin-bottom:36px;
+  }
+  .scale-key-row{
+    display:flex; gap:14px; font-size:13.5px; color:var(--text-dim);
+    padding:5px 0;
+  }
+  .scale-key-row span:first-child{ color:var(--gold); font-family:'Tiro Bangla'; width:20px; }
+
+  .summary-list{
+    width:100%; max-width:560px; text-align:left; margin-bottom:30px;
+    max-height:340px; overflow-y:auto; border-top:1px solid var(--line); padding-top:14px;
+  }
+  .summary-row{
+    display:flex; justify-content:space-between; gap:14px;
+    font-size:13px; color:var(--text-dim); padding:9px 4px;
+    border-bottom:1px solid var(--line);
+  }
+  .summary-row span:first-child{ color:var(--text); flex:1; }
+  .summary-row b{ color:var(--gold); font-family:'Tiro Bangla'; }
+
+  .copybox{
+    width:100%; max-width:560px;
+    background:var(--bg); border:1px solid var(--line); border-radius:10px;
+    padding:14px; font-size:12px; color:var(--text-dim); text-align:left;
+    white-space:pre-wrap; max-height:160px; overflow-y:auto; margin-top:18px;
+    font-family:monospace; display:none;
+  }
+  .note{ font-size:12.5px; color:var(--text-dim); margin-top:16px; line-height:1.7; }
+
+  /* compass graph */
+  .compass-shell{
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    margin:6px 0 32px; width:100%;
+  }
+  .compass-shell svg{ width:100%; max-width:300px; height:auto; }
+  .score-row{
+    display:grid; grid-template-columns:1fr 1fr; gap:14px;
+    width:100%; max-width:460px; margin-bottom:8px;
+  }
+  .score-card{
+    background:var(--bg); border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px; text-align:left;
+  }
+  .score-card .lbl{
+    font-size:11px; letter-spacing:.08em; text-transform:uppercase;
+    color:var(--text-dim); margin-bottom:8px;
+  }
+  .score-card .num{ font-family:'Tiro Bangla', serif; font-size:1.5rem; color:var(--text); }
+  .score-card .num small{ font-size:.78rem; color:var(--text-dim); font-family:'Hind Siliguri'; }
+  .score-card .bar-shell{
+    height:6px; border-radius:999px; background:var(--line);
+    margin-top:12px; overflow:hidden;
+  }
+  .score-card .bar{ height:100%; border-radius:999px; }
+  .score-card.anx .bar{ background:var(--rose); }
+  .score-card.avo .bar{ background:var(--teal); }
+
+  ::-webkit-scrollbar{ width:6px; }
+  ::-webkit-scrollbar-thumb{ background:var(--line); border-radius:6px; }
+
+  @media (max-width:480px){
+    .card{ padding:34px 20px; min-height:auto; }
+    .scale{ gap:6px; }
+    .opt{ flex:1 1 40px; }
+    .opt .dot{ width:38px; height:38px; font-size:15px; }
+    .opt .tag{ font-size:9px; }
+  }
+</style>
+</head>
+<body>
+<div class="grain"></div>
+<div class="app" id="app"></div>
+
+<script>
+const QUESTIONS = [
+"আমার ভয় হয়, একদিন আমার সঙ্গী আমাকে আর ভালোবাসবে না।",
+"মাঝে মাঝে মনে হয়, আমার সঙ্গী হয়তো আর আমার সঙ্গে থাকতে চাইবে না।",
+"আমি প্রায়ই ভাবি, আমার সঙ্গী আমাকে সত্যিই ভালোবাসে তো?",
+"আমার মনে হয়, আমি আমার সঙ্গীকে যতটা গুরুত্ব দিই, সে হয়তো আমাকে ততটা দেয় না।",
+"আমি চাই, আমার সঙ্গীর অনুভূতিও আমার প্রতি ঠিক ততটাই গভীর হোক, যতটা আমার অনুভূতি তার প্রতি।",
+"আমার সম্পর্ক নিয়ে আমি অনেক বেশি চিন্তা করি।",
+"আমার সঙ্গী যখন আমার সঙ্গে থাকে না, তখন মাঝে মাঝে ভয় হয়—সে হয়তো অন্য কারও প্রতি আকৃষ্ট হয়ে যেতে পারে।",
+"আমি যখন আমার সঙ্গীর কাছে নিজের অনুভূতির কথা বলি, তখন ভয় হয়—সে হয়তো একইভাবে অনুভব করে না।",
+"আমার সঙ্গী আমাকে ছেড়ে চলে যাবে—এটা নিয়ে আমি খুব একটা চিন্তা করি না।",
+"আমার সঙ্গীর কারণে মাঝে মাঝে নিজের ওপরই সন্দেহ হতে থাকে।",
+"আমার সঙ্গী আমাকে ছেড়ে চলে যেতে পারে বা আমাকে ছেড়ে দিতে পারে—এটা নিয়ে আমি সাধারণত চিন্তা করি না।",
+"আমার মনে হয়, আমি যতটা ঘনিষ্ঠ হতে চাই, আমার সঙ্গী ততটা ঘনিষ্ঠ হতে চায় না।",
+"কখনও কখনও কোনো কারণ ছাড়াই মনে হয়, আমার সঙ্গীর আমার প্রতি অনুভূতি বদলে গেছে।",
+"আমি কারও খুব কাছের হতে চাইলে, সেই চাওয়াটা কখনও কখনও তাকে আমার কাছ থেকে দূরে সরিয়ে দেয়।",
+"ভয় হয়, আমার সঙ্গী যদি আমাকে সত্যিকারের মতো করে চিনে ফেলে, তাহলে হয়তো আমাকে আর পছন্দ করবে না।",
+"আমার প্রয়োজনের সময় সঙ্গীর কাছ থেকে যথেষ্ট ভালোবাসা বা সহযোগিতা না পেলে আমার খুব রাগ হয়।",
+"আমি প্রায়ই ভাবি, অন্য মানুষের তুলনায় আমি হয়তো যথেষ্ট ভালো নই।",
+"আমার মনে হয়, আমি রাগ না করা পর্যন্ত আমার সঙ্গী আমাকে ঠিকমতো খেয়ালই করে না।",
+"আমি আমার মনের গভীর কথাগুলো সঙ্গীর কাছে প্রকাশ করতে খুব একটা স্বাচ্ছন্দ্যবোধ করি না।",
+"আমার ব্যক্তিগত চিন্তা আর অনুভূতিগুলো সঙ্গীর সঙ্গে সহজেই শেয়ার করতে পারি।",
+"কোনো রোমান্টিক সঙ্গীর ওপর নির্ভর করা আমার জন্য কঠিন।",
+"আমার সঙ্গীর খুব কাছাকাছি থাকলে আমি স্বাচ্ছন্দ্যবোধ করি।",
+"সঙ্গীর সামনে নিজের মনের কথা খুলে বলতে আমার অস্বস্তি হয়।",
+"আমি সাধারণত আমার সঙ্গীর সঙ্গে খুব বেশি ঘনিষ্ঠ হতে চাই না।",
+"আমার সঙ্গী যখন আমার খুব কাছে আসতে চায়, তখন আমার অস্বস্তি লাগে।",
+"আমার সঙ্গীর সঙ্গে ঘনিষ্ঠ হওয়া আমার কাছে সহজ।",
+"আমার সঙ্গীর সঙ্গে ঘনিষ্ঠ হতে আমার কোনো বিশেষ সমস্যা হয় না।",
+"আমার সমস্যা বা দুশ্চিন্তা হলে আমি সাধারণত সেগুলো সঙ্গীর সঙ্গে আলোচনা করি।",
+"আমার যখন সত্যিই কারও প্রয়োজন হয়, তখন সঙ্গীর কাছে ফিরে যাওয়া বা তার সাহায্য চাওয়া আমার ভালো লাগে।",
+"আমি আমার সঙ্গীকে প্রায় সবকিছুই বলতে পারি।",
+"কোনো সমস্যা হলে আমি সাধারণত সঙ্গীর সঙ্গে বসে সেটা নিয়ে কথা বলি।",
+"কোনো সঙ্গী আমার খুব বেশি কাছে এলে আমি নার্ভাস বা অস্বস্তি বোধ করি।",
+"আমার সঙ্গীর ওপর নির্ভর করতে আমি স্বাচ্ছন্দ্যবোধ করি।",
+"প্রয়োজন হলে সঙ্গীর ওপর নির্ভর করা আমার জন্য সহজ।",
+"আমার সঙ্গীর প্রতি ভালোবাসা বা স্নেহ প্রকাশ করতে আমার সহজ লাগে।",
+"আমার মনে হয়, আমার সঙ্গী আমাকে এবং আমার প্রয়োজনগুলো সত্যিই বোঝে।"
+];
+
+const SCALE = [
+  {v:1, bn:"১", tag:"তীব্রভাবে দ্বিমত পোষণ করি"},
+  {v:2, bn:"২", tag:"দ্বিমত"},
+  {v:3, bn:"৩", tag:"সামান্য দ্বিমত"},
+  {v:4, bn:"৪", tag:"নিরপেক্ষ / মিশ্র"},
+  {v:5, bn:"৫", tag:"সামান্য একমত"},
+  {v:6, bn:"৬", tag:"একমত"},
+  {v:7, bn:"৭", tag:"দৃঢ়ভাবে একমত"},
+];
+const SCALE_MAX = SCALE.length;
+
+const BN_DIGITS = {0:'০',1:'১',2:'২',3:'৩',4:'৪',5:'৫',6:'৬',7:'৭',8:'৮',9:'৯'};
+function toBn(n){ return String(n).split('').map(d => BN_DIGITS[d] !== undefined ? BN_DIGITS[d] : d).join(''); }
+
+const EMAIL = "sakirulislamapon@gmail.com";
+
+let state = {
+  screen: 'intro', // intro | question | outro
+  idx: 0,
+  answers: new Array(QUESTIONS.length).fill(null),
+};
+
+const app = document.getElementById('app');
+
+function render(){
+  if(state.screen === 'intro') return renderIntro();
+  if(state.screen === 'question') return renderQuestion();
+  if(state.screen === 'outro') return renderOutro();
+}
+
+function renderIntro(){
+  app.innerHTML = `
+    <div class="intro">
+      <div class="eyebrow">আত্ম-অনুসন্ধান • ৩৬টি বিবৃতি</div>
+      <h1 class="title serif">ঘনিষ্ঠতার অভিজ্ঞতা</h1>
+      <p class="desc">
+        এটি একটি ব্যক্তিগত প্রতিফলনের অনুশীলন — আপনার ঘনিষ্ঠ সম্পর্কে আপনি কেমন অনুভব করেন, তা নিয়ে ৩৬টি বিবৃতি।
+        প্রতিটি বিবৃতি পড়ে, তা আপনার সাথে <b>কতটা মিলে যায়</b> — সেই অনুযায়ী ১ থেকে ৭ এর মধ্যে একটি মান বেছে নিন।
+        কোনো উত্তর ঠিক বা ভুল নয়; যা প্রথমে মনে আসে, সেটাই বেছে নিন।
+      </p>
+      <div class="scale-key">
+        ${SCALE.map(s => `<div class="scale-key-row"><span>${s.bn}</span><span>${s.tag}</span></div>`).join('')}
+      </div>
+      <button class="btn primary" onclick="startQuiz()">শুরু করুন</button>
+      <p class="note">সম্পূর্ণ করতে প্রায় ৫–৭ মিনিট সময় লাগবে। শেষে চাইলে আপনার উত্তরগুলো ইমেইলে পাঠাতে পারবেন।</p>
+    </div>
+  `;
+}
+
+function startQuiz(){
+  state.screen = 'question';
+  state.idx = 0;
+  render();
+}
+
+function renderQuestion(){
+  const i = state.idx;
+  const q = QUESTIONS[i];
+  const answered = state.answers[i];
+  const pct = Math.round(((i) / QUESTIONS.length) * 100);
+
+  app.innerHTML = `
+    <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+    <div class="progress-label">
+      <span>প্রশ্ন ${toBn(i+1)} / ${toBn(QUESTIONS.length)}</span>
+      <span>${toBn(pct)}%</span>
+    </div>
+    <div class="card">
+      <div class="qnum">বিবৃতি ${toBn(i+1)}</div>
+      <div class="qtext serif">${q}</div>
+      <div class="scale">
+        ${SCALE.map(s => `
+          <button class="opt ${answered===s.v?'selected':''}" data-val="${s.v}" onclick="selectAnswer(${s.v})">
+            <span class="dot">${s.bn}</span>
+            <span class="tag">${s.tag}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+    <div class="nav">
+      <button class="btn ghost" ${i===0?'disabled':''} onclick="prevQ()">← পূর্ববর্তী</button>
+      <button class="btn primary" id="nextBtn" ${answered===null?'disabled':''} onclick="nextQ()">
+        ${i === QUESTIONS.length-1 ? 'ফলাফল দেখুন' : 'পরবর্তী →'}
+      </button>
+    </div>
+  `;
+}
+
+function selectAnswer(v){
+  state.answers[state.idx] = v;
+  // update only the affected elements so the card doesn't re-render / blink
+  document.querySelectorAll('.scale .opt').forEach(btn => {
+    btn.classList.toggle('selected', Number(btn.dataset.val) === v);
+  });
+  const nextBtn = document.getElementById('nextBtn');
+  if(nextBtn) nextBtn.disabled = false;
+}
+
+function nextQ(){
+  if(state.answers[state.idx] === null) return;
+  if(state.idx === QUESTIONS.length - 1){
+    state.screen = 'outro';
+  } else {
+    state.idx++;
+  }
+  render();
+}
+
+function prevQ(){
+  if(state.idx === 0) return;
+  state.idx--;
+  render();
+}
+
+function buildReportText(){
+  const lines = QUESTIONS.map((q,i) => {
+    const v = state.answers[i];
+    const label = v ? SCALE.find(s=>s.v===v).tag : '—';
+    return `${toBn(i+1)}. ${q}\n   উত্তর: ${v ?? '—'} (${label})`;
+  });
+  const answeredCount = state.answers.filter(a=>a!==null).length;
+  const {anxiety, avoidance} = computeScores();
+  const style = attachmentStyle(anxiety, avoidance);
+  const header = `Attachment Style analysis\nAnxiety score: ${anxiety.toFixed(2)} / ${SCALE_MAX}\nAvoidance score: ${avoidance.toFixed(2)} / ${SCALE_MAX}\nAttachment style: ${style}\n\nমোট উত্তর দেওয়া হয়েছে: ${answeredCount} / ${QUESTIONS.length}\n\n`;
+  return header + lines.join('\n\n');
+}
+
+const ANXIETY_ITEMS = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18];
+const ANXIETY_REVERSE = [9,11];
+const AVOIDANCE_ITEMS = [19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36];
+const AVOIDANCE_REVERSE = [20,22,26,27,28,29,30,31,33,34,35,36];
+
+function scoreOf(itemNo){
+  return state.answers[itemNo-1]; // 1..7
+}
+function keyed(itemNo, reverseList){
+  const v = scoreOf(itemNo);
+  if(v === null) return null;
+  return reverseList.includes(itemNo) ? (SCALE_MAX + 1 - v) : v;
+}
+function computeScores(){
+  const anx = ANXIETY_ITEMS.map(n => keyed(n, ANXIETY_REVERSE)).filter(v=>v!==null);
+  const avd = AVOIDANCE_ITEMS.map(n => keyed(n, AVOIDANCE_REVERSE)).filter(v=>v!==null);
+  const anxiety = anx.reduce((a,b)=>a+b,0) / anx.length;
+  const avoidance = avd.reduce((a,b)=>a+b,0) / avd.length;
+  return {anxiety, avoidance};
+}
+const STYLE_META = {
+  secure:   { label:"নিরাপদ (Secure)",                             dot:"#C9A15D" },
+  anxious:  { label:"উদ্বিগ্ন-ব্যস্ত (Anxious–Preoccupied)",         dot:"#B07A6E" },
+  avoidant: { label:"প্রত্যাখ্যান-পরিহারকারী (Dismissive–Avoidant)", dot:"#5B8A88" },
+  fearful:  { label:"ভীত-পরিহারকারী (Fearful–Avoidant)",            dot:"#C97A4C" },
+};
+function styleKey(anxiety, avoidance){
+  const mid = (SCALE_MAX + 1) / 2;
+  const highA = anxiety > mid, highV = avoidance > mid;
+  if(!highA && !highV) return "secure";
+  if(highA && !highV) return "anxious";
+  if(!highA && highV) return "avoidant";
+  return "fearful";
+}
+function attachmentStyle(anxiety, avoidance){
+  return STYLE_META[styleKey(anxiety, avoidance)].label;
+}
+
+function drawCompass(anxiety, avoidance, dotColor){
+  const svg = document.getElementById('compassSvg');
+  if(!svg) return;
+  const S = 300, M = 28, plot = S - M*2, mid = M + plot/2;
+  const px = M + ((avoidance - 1) / (SCALE_MAX - 1)) * plot;
+  const py = (S - M) - ((anxiety - 1) / (SCALE_MAX - 1)) * plot;
+  svg.innerHTML = `
+    <rect x="${M}" y="${M}" width="${plot/2}" height="${plot/2}" fill="#C9A15D" opacity="0.08"/>
+    <rect x="${mid}" y="${M}" width="${plot/2}" height="${plot/2}" fill="#C97A4C" opacity="0.12"/>
+    <rect x="${M}" y="${mid}" width="${plot/2}" height="${plot/2}" fill="#5B8A88" opacity="0.12"/>
+    <rect x="${mid}" y="${mid}" width="${plot/2}" height="${plot/2}" fill="#B07A6E" opacity="0.12"/>
+    <line x1="${mid}" y1="${M}" x2="${mid}" y2="${S-M}" stroke="rgba(245,244,235,0.18)" stroke-width="1"/>
+    <line x1="${M}" y1="${mid}" x2="${S-M}" y2="${mid}" stroke="rgba(245,244,235,0.18)" stroke-width="1"/>
+    <rect x="${M}" y="${M}" width="${plot}" height="${plot}" fill="none" stroke="rgba(245,244,235,0.25)" stroke-width="1"/>
+    <text x="${S/2}" y="${S-6}" text-anchor="middle" fill="rgba(245,244,235,0.5)" font-size="10.5" font-family="Hind Siliguri, sans-serif">পরিহার (avoidance) →</text>
+    <text x="11" y="${S/2}" text-anchor="middle" fill="rgba(245,244,235,0.5)" font-size="10.5" font-family="Hind Siliguri, sans-serif" transform="rotate(-90 11 ${S/2})">উদ্বেগ (anxiety) →</text>
+    <circle cx="${px}" cy="${py}" r="8" fill="${dotColor}" stroke="#100E09" stroke-width="2.5">
+      <animate attributeName="r" values="0;10;8" dur="0.5s" fill="freeze"/>
+    </circle>
+  `;
+}
+
+function renderOutro(){
+  const {anxiety, avoidance} = computeScores();
+  const style = attachmentStyle(anxiety, avoidance);
+  const dotColor = STYLE_META[styleKey(anxiety, avoidance)].dot;
+  const anxPct = ((anxiety - 1) / (SCALE_MAX - 1)) * 100;
+  const avoPct = ((avoidance - 1) / (SCALE_MAX - 1)) * 100;
+  app.innerHTML = `
+    <div class="outro">
+      <h1 class="title serif">Attachment Style analysis</h1>
+      <div class="compass-shell">
+        <svg viewBox="0 0 300 300" id="compassSvg" role="img" aria-label="উদ্বেগ ও পরিহার অক্ষে আপনার অবস্থান"></svg>
+      </div>
+      <div class="score-row">
+        <div class="score-card anx">
+          <div class="lbl">Anxiety score</div>
+          <div class="num">${anxiety.toFixed(2)}<small> / ${SCALE_MAX}</small></div>
+          <div class="bar-shell"><div class="bar" style="width:${anxPct}%"></div></div>
+        </div>
+        <div class="score-card avo">
+          <div class="lbl">Avoidance score</div>
+          <div class="num">${avoidance.toFixed(2)}<small> / ${SCALE_MAX}</small></div>
+          <div class="bar-shell"><div class="bar" style="width:${avoPct}%"></div></div>
+        </div>
+      </div>
+      <div class="scale-key" style="border-top:none; padding-top:0;">
+        <div class="scale-key-row"><span style="width:auto; margin-right:10px;">Attachment style:</span><span style="color:var(--gold)">${style}</span></div>
+      </div>
+      <div class="nav" style="max-width:400px; margin-top:8px;">
+        <button class="btn ghost" onclick="backToEdit()">← উত্তর সম্পাদনা করুন</button>
+        <button class="btn primary" onclick="sendEmail()">RAW data ইমেইলে পাঠান</button>
+      </div>
+    </div>
+  `;
+  drawCompass(anxiety, avoidance, dotColor);
+}
+
+function backToEdit(){
+  state.screen = 'question';
+  state.idx = 0;
+  render();
+}
+
+function sendEmail(){
+  const subject = "ঘনিষ্ঠতার অভিজ্ঞতা — উত্তরপত্র";
+  const body = buildReportText();
+  const url = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  window.location.href = url;
+}
+
+function toggleCopyBox(){
+  const box = document.getElementById('copybox');
+  if(box.style.display === 'block'){
+    box.style.display = 'none';
+    return;
+  }
+  box.textContent = buildReportText();
+  box.style.display = 'block';
+}
+
+render();
+</script>
+</body>
+</html>
